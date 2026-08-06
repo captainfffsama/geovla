@@ -46,7 +46,7 @@ class RLDSBatchTransform:
         dataset_name, action = rlds_batch["dataset_name"], rlds_batch["action"][0]
 
         ##----------------------------- sunl modefied: adding state info---------------------------------##
-        goal, state, extrinsic_id, shift_ee = None, None, None, None
+        goal, state, extrinsic_id, shift_ee, action_mask = None, None, None, None, None
         if 'proprio' in rlds_batch["observation"].keys():
             state = rlds_batch["observation"]['proprio']
             state = torch.tensor(state, dtype=torch.float32)

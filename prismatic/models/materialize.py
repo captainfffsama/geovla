@@ -108,7 +108,6 @@ def get_llm_backbone_and_tokenizer(
             initialize_from_config=initialize_from_config,
             **llm_cfg["kwargs"],
         )
-        breakpoint()
         tokenizer = llm_backbone.get_tokenizer()
         return llm_backbone, tokenizer
 

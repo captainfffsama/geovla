@@ -47,13 +47,16 @@ class DinoSigLIPViTBackbone(VisionBackbone):
         self.siglip_timm_path_or_url = DINOSigLIP_VISION_BACKBONES[vision_backbone_id]["siglip"]
 
         # Initialize both Featurizers (ViTs) by downloading from HF / TIMM Hub if necessary
+        # NOTE: Initialize randomly (pretrained=False) to avoid any download from HF/TIMM hub.
+        #       The actual vision backbone weights are fully overwritten later by `GeoVLA.from_pretrained`
+        #       via `load_state_dict` from the local `.pt` checkpoint (see vla/geovlavla.py).
         self.dino_featurizer: VisionTransformer = timm.create_model(
-            self.dino_timm_path_or_url, pretrained=True, num_classes=0, img_size=self.default_image_size
+            self.dino_timm_path_or_url, pretrained=False, num_classes=0, img_size=self.default_image_size
         )
         self.dino_featurizer.eval()
 
         self.siglip_featurizer: VisionTransformer = timm.create_model(
-            self.siglip_timm_path_or_url, pretrained=True, num_classes=0, img_size=self.default_image_size
+            self.siglip_timm_path_or_url, pretrained=False, num_classes=0, img_size=self.default_image_size
         )
         self.siglip_featurizer.eval()
 
