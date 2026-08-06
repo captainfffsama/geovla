@@ -354,7 +354,9 @@ class GeoVLA(nn.Module):
         )
 
         # Load from Checkpoint (Custom --> should load both *projector* and *llm* weights)
-        model_state_dict = torch.load(pretrained_checkpoint, map_location="cuda")["model"]
+        # Keep the checkpoint on CPU while populating the newly-built modules. This
+        # avoids an additional full LLM copy on the GPU during initialization.
+        model_state_dict = torch.load(pretrained_checkpoint, map_location="cpu")["model"]
         assert (
             "projector" in model_state_dict and "llm_backbone" in model_state_dict
         ), "PrismaticVLM `from_pretrained` expects checkpoint with keys for `projector` AND `llm_backbone`!"

@@ -128,7 +128,8 @@ def load_vla(
 
     # TODO (siddk, moojink) :: Unify semantics with `load()` above; right now, `load_vla()` assumes path points to
     #   checkpoint `.pt` file, rather than the top-level run directory!
-    if os.path.isfile(model_id_or_path):
+    local_checkpoint = os.path.isfile(model_id_or_path)
+    if local_checkpoint:
         overwatch.info(f"Loading from local checkpoint path `{(checkpoint_pt := Path(model_id_or_path))}`")
 
         # [Validate] Checkpoint Path should look like `.../<RUN_ID>/checkpoints/<CHECKPOINT_PATH>.pt`
@@ -192,13 +193,15 @@ def load_vla(
         model_cfg.image_resize_strategy,
     )
 
-    # Load LLM Backbone --> note `inference_mode = True` by default when calling `load()`
-    overwatch.info(f"Loading Pretrained LLM [bold]{model_cfg.llm_backbone_id}[/] via HF Transformers")
+    # A local GeoVLA/OpenVLA checkpoint already contains ``llm_backbone``.
+    # Build the LLM from its local config instead of loading duplicate base weights.
+    overwatch.info(f"Initializing LLM [bold]{model_cfg.llm_backbone_id}[/] from local config")
     llm_backbone, tokenizer = get_llm_backbone_and_tokenizer(
         model_cfg.llm_backbone_id,
         llm_max_length=model_cfg.llm_max_length,
         hf_token=hf_token,
         inference_mode=not load_for_training,
+        initialize_from_config=local_checkpoint,
     )
 
     # Load VLM using `from_pretrained` (clobbers HF syntax... eventually should reconcile)

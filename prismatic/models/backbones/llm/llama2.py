@@ -59,6 +59,7 @@ class LLaMa2LLMBackbone(HFCausalLLMBackbone):
         llm_max_length: int = 2048,
         hf_token: Optional[str] = None,
         inference_mode: bool = False,
+        initialize_from_config: bool = False,
         use_flash_attention_2: bool = True,
     ) -> None:
         super().__init__(
@@ -66,6 +67,7 @@ class LLaMa2LLMBackbone(HFCausalLLMBackbone):
             llm_max_length=llm_max_length,
             hf_token=hf_token,
             inference_mode=inference_mode,
+            initialize_from_config=initialize_from_config,
             use_flash_attention_2=use_flash_attention_2,
             **LLAMA2_MODELS[llm_backbone_id],
         )
